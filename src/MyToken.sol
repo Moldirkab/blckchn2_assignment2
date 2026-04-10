@@ -11,11 +11,7 @@ contract MyToken {
     mapping(address => mapping(address => uint256)) public allowance;
 
     event Transfer(address indexed from, address indexed to, uint256 value);
-    event Approval(
-        address indexed owner,
-        address indexed spender,
-        uint256 value
-    );
+    event Approval(address indexed owner, address indexed spender, uint256 value);
 
     function mint(address to, uint256 amount) external {
         require(to != address(0), "mint to zero");
@@ -43,17 +39,10 @@ contract MyToken {
         return true;
     }
 
-    function transferFrom(
-        address from,
-        address to,
-        uint256 amount
-    ) external returns (bool) {
+    function transferFrom(address from, address to, uint256 amount) external returns (bool) {
         require(to != address(0), "transfer to zero");
         require(balanceOf[from] >= amount, "insufficient balance");
-        require(
-            allowance[from][msg.sender] >= amount,
-            "insufficient allowance"
-        );
+        require(allowance[from][msg.sender] >= amount, "insufficient allowance");
 
         allowance[from][msg.sender] -= amount;
         balanceOf[from] -= amount;

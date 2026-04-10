@@ -16,13 +16,13 @@ contract AMMFuzzTest is Test {
         tokenB = new TokenB();
         amm = new AMM(address(tokenA), address(tokenB));
 
-        tokenA.approve(address(amm), type(uint).max);
-        tokenB.approve(address(amm), type(uint).max);
+        tokenA.approve(address(amm), type(uint256).max);
+        tokenB.approve(address(amm), type(uint256).max);
 
         amm.addLiquidity(100 ether, 100 ether);
     }
 
-    function testFuzzSwap(uint amount) public {
+    function testFuzzSwap(uint256 amount) public {
         vm.assume(amount > 1e6 && amount < 50 ether);
 
         amm.swap(address(tokenA), amount, 0);

@@ -31,12 +31,12 @@ contract LendingPoolTest is Test {
         debt.transfer(liquidator, 500 ether);
 
         vm.startPrank(user);
-        col.approve(address(pool), type(uint).max);
-        debt.approve(address(pool), type(uint).max);
+        col.approve(address(pool), type(uint256).max);
+        debt.approve(address(pool), type(uint256).max);
         vm.stopPrank();
 
         vm.startPrank(liquidator);
-        debt.approve(address(pool), type(uint).max);
+        debt.approve(address(pool), type(uint256).max);
         vm.stopPrank();
     }
 

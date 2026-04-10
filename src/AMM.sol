@@ -9,14 +9,14 @@ contract AMM {
     IERC20 public tokenB;
     LPToken public lpToken;
 
-    uint public reserveA;
-    uint public reserveB;
+    uint256 public reserveA;
+    uint256 public reserveB;
 
-    uint constant FEE = 997; 
+    uint256 constant FEE = 997;
 
-    event LiquidityAdded(address user, uint amountA, uint amountB);
-    event LiquidityRemoved(address user, uint amountA, uint amountB);
-    event Swap(address user, address tokenIn, uint amountIn, uint amountOut);
+    event LiquidityAdded(address user, uint256 amountA, uint256 amountB);
+    event LiquidityRemoved(address user, uint256 amountA, uint256 amountB);
+    event Swap(address user, address tokenIn, uint256 amountIn, uint256 amountOut);
 
     constructor(address _tokenA, address _tokenB) {
         tokenA = IERC20(_tokenA);
@@ -24,21 +24,18 @@ contract AMM {
         lpToken = new LPToken();
     }
 
-    function addLiquidity(uint amountA, uint amountB) external {
+    function addLiquidity(uint256 amountA, uint256 amountB) external {
         require(amountA > 0 && amountB > 0);
 
         tokenA.transferFrom(msg.sender, address(this), amountA);
         tokenB.transferFrom(msg.sender, address(this), amountB);
 
-        uint shares;
+        uint256 shares;
 
         if (reserveA == 0 && reserveB == 0) {
             shares = sqrt(amountA * amountB);
         } else {
-            shares = min(
-                (amountA * lpToken.totalSupply()) / reserveA,
-                (amountB * lpToken.totalSupply()) / reserveB
-            );
+            shares = min((amountA * lpToken.totalSupply()) / reserveA, (amountB * lpToken.totalSupply()) / reserveB);
         }
 
         require(shares > 0);
@@ -51,13 +48,13 @@ contract AMM {
         emit LiquidityAdded(msg.sender, amountA, amountB);
     }
 
-    function removeLiquidity(uint shares) external {
+    function removeLiquidity(uint256 shares) external {
         require(shares > 0);
 
-        uint totalSupply = lpToken.totalSupply();
+        uint256 totalSupply = lpToken.totalSupply();
 
-        uint amountA = (shares * reserveA) / totalSupply;
-        uint amountB = (shares * reserveB) / totalSupply;
+        uint256 amountA = (shares * reserveA) / totalSupply;
+        uint256 amountB = (shares * reserveB) / totalSupply;
 
         lpToken.burn(msg.sender, shares);
 
@@ -70,32 +67,20 @@ contract AMM {
         emit LiquidityRemoved(msg.sender, amountA, amountB);
     }
 
-    function swap(
-        address tokenIn,
-        uint amountIn,
-        uint minOut
-    ) external returns (uint amountOut) {
+    function swap(address tokenIn, uint256 amountIn, uint256 minOut) external returns (uint256 amountOut) {
         require(amountIn > 0);
 
         bool isTokenA = tokenIn == address(tokenA);
         require(isTokenA || tokenIn == address(tokenB));
 
-        (
-            IERC20 tokenInput,
-            IERC20 tokenOutput,
-            uint reserveIn,
-            uint reserveOut
-        ) = isTokenA
-                ? (tokenA, tokenB, reserveA, reserveB)
-                : (tokenB, tokenA, reserveB, reserveA);
+        (IERC20 tokenInput, IERC20 tokenOutput, uint256 reserveIn, uint256 reserveOut) =
+            isTokenA ? (tokenA, tokenB, reserveA, reserveB) : (tokenB, tokenA, reserveB, reserveA);
 
         tokenInput.transferFrom(msg.sender, address(this), amountIn);
 
-        uint amountInWithFee = amountIn * FEE;
+        uint256 amountInWithFee = amountIn * FEE;
 
-        amountOut =
-            (amountInWithFee * reserveOut) /
-            (reserveIn * 1000 + amountInWithFee);
+        amountOut = (amountInWithFee * reserveOut) / (reserveIn * 1000 + amountInWithFee);
 
         require(amountOut >= minOut, "Slippage");
 
@@ -112,21 +97,15 @@ contract AMM {
         emit Swap(msg.sender, tokenIn, amountIn, amountOut);
     }
 
-    function getAmountOut(
-        uint amountIn,
-        uint reserveIn,
-        uint reserveOut
-    ) public pure returns (uint) {
-        uint amountInWithFee = amountIn * FEE;
-        return
-            (amountInWithFee * reserveOut) /
-            (reserveIn * 1000 + amountInWithFee);
+    function getAmountOut(uint256 amountIn, uint256 reserveIn, uint256 reserveOut) public pure returns (uint256) {
+        uint256 amountInWithFee = amountIn * FEE;
+        return (amountInWithFee * reserveOut) / (reserveIn * 1000 + amountInWithFee);
     }
 
-    function sqrt(uint y) internal pure returns (uint z) {
+    function sqrt(uint256 y) internal pure returns (uint256 z) {
         if (y > 3) {
             z = y;
-            uint x = y / 2 + 1;
+            uint256 x = y / 2 + 1;
             while (x < z) {
                 z = x;
                 x = (y / x + x) / 2;
@@ -136,7 +115,7 @@ contract AMM {
         }
     }
 
-    function min(uint x, uint y) internal pure returns (uint) {
+    function min(uint256 x, uint256 y) internal pure returns (uint256) {
         return x < y ? x : y;
     }
 }

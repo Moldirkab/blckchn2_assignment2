@@ -26,10 +26,7 @@ contract MyTokenFuzzTest is Test {
         assertEq(token.balanceOf(to), amount);
     }
 
-    function testFuzz_TransferPreservesTotalSupply(
-        address to,
-        uint256 amount
-    ) public {
+    function testFuzz_TransferPreservesTotalSupply(address to, uint256 amount) public {
         vm.assume(to != address(0));
         vm.assume(to != moldir);
         vm.assume(amount <= 1000 ether);

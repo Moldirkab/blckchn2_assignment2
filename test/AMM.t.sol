@@ -22,8 +22,8 @@ contract AMMTest is Test {
         tokenB.transfer(user, 1000 ether);
 
         vm.startPrank(user);
-        tokenA.approve(address(amm), type(uint).max);
-        tokenB.approve(address(amm), type(uint).max);
+        tokenA.approve(address(amm), type(uint256).max);
+        tokenB.approve(address(amm), type(uint256).max);
         vm.stopPrank();
     }
 
@@ -47,7 +47,7 @@ contract AMMTest is Test {
     function testRemoveLiquidityFull() public {
         vm.startPrank(user);
         amm.addLiquidity(100 ether, 100 ether);
-        uint shares = amm.lpToken().balanceOf(user);
+        uint256 shares = amm.lpToken().balanceOf(user);
         amm.removeLiquidity(shares);
         assertEq(amm.reserveA(), 0);
         assertEq(amm.reserveB(), 0);
@@ -57,7 +57,7 @@ contract AMMTest is Test {
     function testPartialRemoveLiquidity() public {
         vm.startPrank(user);
         amm.addLiquidity(100 ether, 100 ether);
-        uint shares = amm.lpToken().balanceOf(user);
+        uint256 shares = amm.lpToken().balanceOf(user);
         amm.removeLiquidity(shares / 2);
         assertGt(amm.reserveA(), 0);
         assertGt(amm.reserveB(), 0);
@@ -68,13 +68,13 @@ contract AMMTest is Test {
         vm.startPrank(user);
         amm.addLiquidity(100 ether, 100 ether);
 
-        uint aBefore = tokenA.balanceOf(user);
-        uint bBefore = tokenB.balanceOf(user);
+        uint256 aBefore = tokenA.balanceOf(user);
+        uint256 bBefore = tokenB.balanceOf(user);
 
         amm.swap(address(tokenA), 10 ether, 0);
 
-        uint aAfter = tokenA.balanceOf(user);
-        uint bAfter = tokenB.balanceOf(user);
+        uint256 aAfter = tokenA.balanceOf(user);
+        uint256 bAfter = tokenB.balanceOf(user);
 
         assertEq(aAfter, aBefore - 10 ether);
         assertGt(bAfter, bBefore);
@@ -86,13 +86,13 @@ contract AMMTest is Test {
         vm.startPrank(user);
         amm.addLiquidity(100 ether, 100 ether);
 
-        uint aBefore = tokenA.balanceOf(user);
-        uint bBefore = tokenB.balanceOf(user);
+        uint256 aBefore = tokenA.balanceOf(user);
+        uint256 bBefore = tokenB.balanceOf(user);
 
         amm.swap(address(tokenB), 10 ether, 0);
 
-        uint aAfter = tokenA.balanceOf(user);
-        uint bAfter = tokenB.balanceOf(user);
+        uint256 aAfter = tokenA.balanceOf(user);
+        uint256 bAfter = tokenB.balanceOf(user);
 
         assertGt(aAfter, aBefore);
         assertEq(bAfter, bBefore - 10 ether);
@@ -112,11 +112,11 @@ contract AMMTest is Test {
         vm.startPrank(user);
         amm.addLiquidity(100 ether, 100 ether);
 
-        uint kBefore = amm.reserveA() * amm.reserveB();
+        uint256 kBefore = amm.reserveA() * amm.reserveB();
 
         amm.swap(address(tokenA), 10 ether, 0);
 
-        uint kAfter = amm.reserveA() * amm.reserveB();
+        uint256 kAfter = amm.reserveA() * amm.reserveB();
 
         assertGe(kAfter, kBefore);
         vm.stopPrank();
@@ -156,13 +156,13 @@ contract AMMTest is Test {
     function testLPTokenMinted() public {
         vm.startPrank(user);
         amm.addLiquidity(100 ether, 100 ether);
-        uint balance = amm.lpToken().balanceOf(user);
+        uint256 balance = amm.lpToken().balanceOf(user);
         assertGt(balance, 0);
         vm.stopPrank();
     }
 
     function testGetAmountOut() public view {
-        uint out = amm.getAmountOut(10 ether, 100 ether, 100 ether);
+        uint256 out = amm.getAmountOut(10 ether, 100 ether, 100 ether);
         assertGt(out, 0);
     }
 

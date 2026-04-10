@@ -39,11 +39,9 @@ jobs:
       - name: Run Forge tests
         run: forge test -vvv
 
-      # ✅ ADD THIS (Gas report)
       - name: Generate gas report
         run: forge test --gas-report
 
-      # ✅ ADD THIS (Slither)
       - name: Run Slither analysis
         uses: crytic/slither-action@v0.4.0
         with:
